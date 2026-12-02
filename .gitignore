@@ -10,7 +10,7 @@ uv.lock
 .env
 
 # Virtual environments
-.venv/
+.venv
 
 # Python bytecode
 __pycache__/

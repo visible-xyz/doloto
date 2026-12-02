@@ -13,6 +13,8 @@ env_list = [
   "lint-git",
 ]
 ignore_base_python_conflict = true
+# no PEP 832 `.venv` redirect file: uv expects `.venv` directory
+venv_redirect = false
 
 [env_run_base]
 base_python = ["py313"]
