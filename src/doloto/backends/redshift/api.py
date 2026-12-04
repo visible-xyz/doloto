@@ -18,6 +18,7 @@ from doloto.families.sql import types as sql_types
 from doloto.families.sql._tools import aggr
 from doloto.families.sql._tools import loading
 from doloto.families.sql._tools import merge_rows
+from doloto.families.sql._tools import schema_ddl
 from doloto.families.sql._tools import table_ddl
 from doloto.families.sql._tools import view_ddl
 
@@ -46,7 +47,7 @@ def validate_schema_name(schema_name: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Catalog introspection
+# Schema Management
 # ---------------------------------------------------------------------------
 
 
@@ -57,6 +58,62 @@ def list_schemas(query_executor: sql_types.QueryExecutor) -> tuple[str, ...]:
         ORDER BY schema_name
     """)
     return tuple(row["schema_name"] for row in rows)
+
+
+def create_schema(
+    stmt_executor: sql_types.QueryExecutorWithoutResult,
+    *,
+    db_schema: str,
+    if_not_exists: bool = False,
+) -> None:
+    ddl = schema_ddl.render_create_schema(
+        db_schema=db_schema,
+        dialect=sql_types.Dialects.REDSHIFT,
+        if_not_exists=if_not_exists,
+    )
+    stmt_executor(ddl)
+
+
+def create_schema_if_not_exists(
+    stmt_executor: sql_types.QueryExecutorWithoutResult,
+    *,
+    db_schema: str,
+) -> None:
+    create_schema(
+        stmt_executor,
+        db_schema=db_schema,
+        if_not_exists=True,
+    )
+
+
+def drop_schema(
+    stmt_executor: sql_types.QueryExecutorWithoutResult,
+    *,
+    db_schema: str,
+    if_exists: bool = False,
+    cascade: bool = False,
+) -> None:
+    ddl = schema_ddl.render_drop_schema(
+        db_schema=db_schema,
+        dialect=sql_types.Dialects.REDSHIFT,
+        if_exists=if_exists,
+        cascade=cascade,
+    )
+    stmt_executor(ddl)
+
+
+def drop_schema_if_exists(
+    stmt_executor: sql_types.QueryExecutorWithoutResult,
+    *,
+    db_schema: str,
+    cascade: bool = False,
+) -> None:
+    drop_schema(
+        stmt_executor,
+        db_schema=db_schema,
+        if_exists=True,
+        cascade=cascade,
+    )
 
 
 # ---------------------------------------------------------------------------
