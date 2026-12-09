@@ -8,6 +8,16 @@ import typing as t
 #   prior art: `dtround` on PyPI (stdlib types, `base` anchor; looks unmaintained)
 
 
+class TimedeltaKwargs(t.TypedDict, total=False):
+    weeks: float
+    days: float
+    hours: float
+    minutes: float
+    seconds: float
+    milliseconds: float
+    microseconds: float
+
+
 # ---- utcnow ---- #
 
 
@@ -21,6 +31,43 @@ def utcnow_fmt(fmt: str) -> str:
 
 def utcnow_iso(*, sep: str = "T", timespec: str = "auto") -> str:
     return utcnow().isoformat(sep=sep, timespec=timespec)
+
+
+# ---- lagged ---- #
+
+
+def lagged_utcnow(
+    lag: dtm.timedelta | None = None,
+    **lag_units: t.Unpack[TimedeltaKwargs],
+) -> tuple[dtm.datetime, dtm.datetime]:
+    if lag is None and not lag_units:
+        raise TypeError("lag or lag units required")
+    total_lag = (lag or dtm.timedelta()) + dtm.timedelta(**lag_units)
+    now = utcnow()
+    return now, now - total_lag
+
+
+def lagged_utcnow_fmt(
+    fmt: str,
+    lag: dtm.timedelta | None = None,
+    **lag_units: t.Unpack[TimedeltaKwargs],
+) -> tuple[str, str]:
+    now, lagged = lagged_utcnow(lag, **lag_units)
+    return now.strftime(fmt), lagged.strftime(fmt)
+
+
+def lagged_utcnow_iso(
+    lag: dtm.timedelta | None = None,
+    *,
+    sep: str = "T",
+    timespec: str = "auto",
+    **lag_units: t.Unpack[TimedeltaKwargs],
+) -> tuple[str, str]:
+    now, lagged = lagged_utcnow(lag, **lag_units)
+    return (
+        now.isoformat(sep=sep, timespec=timespec),
+        lagged.isoformat(sep=sep, timespec=timespec),
+    )
 
 
 # ---- elapsed ---- #
