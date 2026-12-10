@@ -80,6 +80,21 @@ class ColumnSpec:
     type: ColumnDataType
     nullable: bool = False
 
+    def to_jsonable(self) -> dict[str, t.Any]:
+        return dict(
+            name=self.name,
+            type=datatypes.as_string(self.type),
+            nullable=self.nullable,
+        )
+
+    @classmethod
+    def from_jsonable(cls, data: cabc.Mapping[str, t.Any]) -> t.Self:
+        return cls(
+            name=data["name"],
+            type=datatypes.from_string(data["type"]),
+            nullable=data["nullable"],
+        )
+
 
 @dcs.dataclass(frozen=True, kw_only=True, slots=True)
 class SchemaSpecDiff:
@@ -319,3 +334,18 @@ class SchemaSpec(immutables.PicklableImmutable):
         if diff is None:
             return True
         return diff.is_compatible and not diff.extra
+
+    def to_jsonable(self) -> dict[str, t.Any]:
+        return dict(
+            name=self.name,
+            primary_key=list(self.primary_key),
+            columns=[c.to_jsonable() for c in self.columns],
+        )
+
+    @classmethod
+    def from_jsonable(cls, data: cabc.Mapping[str, t.Any]) -> t.Self:
+        return cls(
+            name=data["name"],
+            primary_key=data["primary_key"],
+            columns=(ColumnSpec.from_jsonable(c) for c in data["columns"]),
+        )

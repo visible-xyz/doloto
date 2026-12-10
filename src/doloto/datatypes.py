@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses as dcs
 import enum
+import importlib
 import typing as t
 import zoneinfo
 
@@ -123,28 +124,63 @@ class Uuid:
 
 
 # canonical representations:
+#   :redshift:super / :redshift:varchar(65535)
 #   int32 / int64 / date / bool / text / json
 #   uuid1 .. uuid8
-#   timestamp / timestamptz
+#   timestamp / timestamptz / timestamptz(Europe/Moscow)
 #   varchar(256)
 #   decimal(10, 2)
-_TYPES_BY_JSON: t.Final[dict[str, core.ColumnDataType]] = {
+_COLTYPES_BY_LABEL: t.Final[dict[str, core.ColumnDataType]] = {
     **{member.value.lower(): member for member in Scalars},
     **{f"uuid{version}": Uuid(version=version) for version in sorted(Uuid.VERSIONS)},
-    "timestamp": Timestamp(unit="us", tz_key=None),
-    "timestamptz": Timestamp(unit="us", tz_key="UTC"),
 }
-_JSONS_BY_TYPE: t.Final[dict[core.ColumnDataType, str]] = {
-    column_type: raw for raw, column_type in _TYPES_BY_JSON.items()
+_LABELS_BY_COLTYPE: t.Final[dict[core.ColumnDataType, str]] = {
+    col_type: label for label, col_type in _COLTYPES_BY_LABEL.items()
 }
+
+_BACKEND_SEPARATOR: t.Final = ":"
+_BACKEND_MODULES_BY_NAME: t.Final[dict[str, str]] = {
+    "redshift": "doloto.backends.redshift.datatypes",
+}
+_BACKEND_NAMES_BY_MODULE: t.Final[dict[str, str]] = {
+    m: n for n, m in _BACKEND_MODULES_BY_NAME.items()
+}
+
+
+def _backend_as_string(column_type: BackendScalars | BackendDataType) -> str:
+    module_name = type(column_type).__module__
+    if module_name not in _BACKEND_NAMES_BY_MODULE:
+        raise ValueError(f"unknown backend of column type: {column_type!r}")
+    backend = _BACKEND_NAMES_BY_MODULE[module_name]
+    module = importlib.import_module(_BACKEND_MODULES_BY_NAME[backend])
+    backend_raw = module.as_string(column_type)
+    return f"{_BACKEND_SEPARATOR}{backend}{_BACKEND_SEPARATOR}{backend_raw}"
+
+
+def _backend_from_string(raw: str) -> BackendScalars | BackendDataType:
+    _, backend, backend_raw = raw.split(_BACKEND_SEPARATOR, 2)
+    if backend not in _BACKEND_MODULES_BY_NAME:
+        raise ValueError(f"unknown backend of column type: {raw!r}")
+    module = importlib.import_module(_BACKEND_MODULES_BY_NAME[backend])
+    return t.cast(BackendScalars | BackendDataType, module.from_string(backend_raw))
 
 
 def as_string(column_type: core.ColumnDataType) -> str:
+    if isinstance(column_type, (BackendScalars, BackendDataType)):
+        return _backend_as_string(column_type)
+    if isinstance(column_type, Timestamp):
+        if column_type.is_naive:
+            return "timestamp"
+        if column_type.is_utc:
+            return "timestamptz"
+        return f"timestamptz({column_type.tz_key})"
     if isinstance(column_type, Varchar):
         return f"varchar({column_type.char_length})"
     if isinstance(column_type, Decimal):
         return f"decimal({column_type.precision}, {column_type.scale})"
-    return _JSONS_BY_TYPE[column_type]
+    if column_type in _LABELS_BY_COLTYPE:
+        return _LABELS_BY_COLTYPE[column_type]
+    raise ValueError(f"unknown column type: {column_type!r}")
 
 
 @t.overload
@@ -173,20 +209,30 @@ def from_string(
             return None
         raise ValueError(f"unknown column type: {raw!r}")
 
-    column_type = _TYPES_BY_JSON.get(raw)
-    if column_type:
-        return column_type
+    if raw.startswith(_BACKEND_SEPARATOR):
+        return _backend_from_string(raw)
 
-    name, bracket, params = raw.partition("(")
-    if not (bracket and params.endswith(")")):
-        raise ValueError(f"unknown column type: {raw!r}")
+    if raw in _COLTYPES_BY_LABEL:
+        return _COLTYPES_BY_LABEL[raw]
 
-    args = [arg.strip() for arg in params.removesuffix(")").split(",")]
-    if name == "varchar":
-        (char_length,) = args
-        return Varchar(char_length=int(char_length))
-    if name == "decimal":
-        precision, scale = args
-        return Decimal(precision=int(precision), scale=int(scale))
+    label, bracket, params = raw.partition("(")
+
+    args: tuple[str, ...] = ()
+    if bracket:
+        if not params.endswith(")"):
+            raise ValueError(f"unknown column type: {raw!r}")
+        args = tuple(arg.strip() for arg in params.removesuffix(")").split(","))
+
+    match label, args:
+        case "timestamp", ():
+            return Timestamp(unit="us", tz_key=None)
+        case "timestamptz", ():
+            return Timestamp(unit="us", tz_key="UTC")
+        case "timestamptz", (tz_key,):
+            return Timestamp(unit="us", tz_key=tz_key)
+        case "varchar", (char_length,):
+            return Varchar(char_length=int(char_length))
+        case "decimal", (precision, scale):
+            return Decimal(precision=int(precision), scale=int(scale))
 
     raise ValueError(f"unknown column type: {raw!r}")
