@@ -39,7 +39,7 @@ backend-redshift = [
 bridge-arrow-to-s3 = [
   "pyarrow>=26.0.1",
 ]
-# executors/adbc.py and executors/sa.py are TYPE_CHECKING-only — no extra needed
+# executors importing driver only under TYPE_CHECKING need no extra
 executor-psycopg = [
   "psycopg>=3.3.4",
 ]
@@ -67,6 +67,7 @@ dev = [
 dev-integrations = [
   "adbc-driver-manager",
   "boto3>=1.35",
+  "clickhouse-connect",
   "psycopg[binary]>=3.3.4",
   "psycopg2-binary>=2.9.11",
   "pyarrow>=26.0.1",

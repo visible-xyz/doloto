@@ -31,6 +31,10 @@ def validate_schema_name(schema_name: str) -> None:
     _tools.validate_ident("schema name", schema_name)
 
 
+def validate_database_name(database_name: str) -> None:
+    _tools.validate_ident("database name", database_name)
+
+
 # ---------------------------------------------------------------------------
 # Catalog
 # ---------------------------------------------------------------------------

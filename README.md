@@ -24,7 +24,7 @@ pip install "doloto[executor-psycopg2-binary]"  # + psycopg2-binary: psycopg2 ex
 
 - `core`, `datatypes`: declarative schema core
 - `families/`: capability-family primitives (sql, s3)
-- `backends/`: per-technology backends (pg, redshift, arrow)
+- `backends/`: per-technology backends
 - `bridges/`: data movers (arrow → s3)
 - `extensions/`: reusable scenarios composed from primitives
 
