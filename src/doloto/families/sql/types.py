@@ -33,6 +33,7 @@ class BackendTypesPolicy(enum.Enum):
 
 
 class Dialects(enums.LowerCaseStrEnum):
+    CLICKHOUSE = enum.auto()
     POSTGRES = enum.auto()
     REDSHIFT = enum.auto()
 
