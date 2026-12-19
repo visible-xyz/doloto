@@ -5,6 +5,7 @@ import enum
 import typing as t
 
 from miska import enums
+import sqlglot
 
 
 if t.TYPE_CHECKING:
@@ -36,6 +37,15 @@ class Dialects(enums.LowerCaseStrEnum):
     CLICKHOUSE = enum.auto()
     POSTGRES = enum.auto()
     REDSHIFT = enum.auto()
+
+    def as_sqlglot(self) -> sqlglot.Dialects:
+        if self is Dialects.CLICKHOUSE:
+            return sqlglot.Dialects.CLICKHOUSE
+        if self is Dialects.POSTGRES:
+            return sqlglot.Dialects.POSTGRES
+        if self is Dialects.REDSHIFT:
+            return sqlglot.Dialects.REDSHIFT
+        raise NotImplementedError(self)
 
 
 type QueryExecutor = cabc.Callable[[str], tuple[dict[str, t.Any], ...]]
