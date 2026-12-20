@@ -85,6 +85,19 @@ skip_install = true
 dependency_groups = ["lint"]
 commands = [["committed", { replace = "posargs", default = ["main..HEAD"], extend = true }]]
 
+[env.force-prepare-release-workspace]
+description = "Prepare release workspace at `RELEASE_COMMIT`"
+skip_install = true
+dependency_groups = []
+allowlist_externals = ["git", "test"]
+commands = [
+  # test cwd is release workspace: `-ef` same file/dir
+  ["test", ".", "-ef", "../doloto-release"],
+  ["git", "clean", "-ffdx", "-e", "/.tox/"],
+  ["git", "fetch", "origin", "--tags"],
+  ["git", "switch", "--detach", "--discard-changes", "{env:RELEASE_COMMIT}"],
+]
+
 # clears `dist/` first: stale artifacts never get checked or uploaded
 [env.build]
 description = "Build sdist and wheel, check metadata"
