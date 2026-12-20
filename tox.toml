@@ -139,3 +139,15 @@ skip_install = true
 allowlist_externals = ["uv"]
 pass_env = ["UV_PUBLISH_TOKEN"]
 commands = [["uv", "publish"]]
+
+[env.upload-release]
+description = "Upload sdist and wheel of version after `--` to PyPI"
+skip_install = true
+allowlist_externals = ["test", "uv"]
+pass_env = ["UV_PUBLISH_TOKEN"]
+commands = [
+  # `uv publish` skips missing file silently
+  ["test", "-f", "dist/doloto-{posargs}.tar.gz"],
+  ["test", "-f", "dist/doloto-{posargs}-py3-none-any.whl"],
+  ["uv", "publish", "dist/doloto-{posargs}.tar.gz", "dist/doloto-{posargs}-py3-none-any.whl"],
+]
