@@ -7,7 +7,7 @@ from sqlglot import expressions as exp
 
 from doloto import core
 from doloto import datatypes
-from doloto.backends.pg import exceptions as excs
+from doloto.backends.postgres import exceptions as excs
 from doloto.families.sql import types as sql_types
 from doloto.families.sql._tools import column_ddl
 
@@ -79,7 +79,6 @@ def validate_ident(kind: str, name: str) -> None:
 def colspec_to_sql(colspec: core.ColumnSpec) -> str:
     return column_ddl.render_column(
         colspec,
-        backend="PG",
         dialect=sql_types.Dialects.POSTGRES,
         type_renderers=_TYPE_RENDERERS,
     )
@@ -145,5 +144,5 @@ def make_column_spec_from_catalog_row(
     elif data_type in _TYPE_NAME_TO_SCALAR:
         column_type = _TYPE_NAME_TO_SCALAR[data_type]
     else:
-        raise excs.UnsupportedPgTypeExc(data_type=data_type, name=name)
+        raise excs.UnsupportedPostgresTypeExc(data_type=data_type, name=name)
     return core.ColumnSpec(name=name, type=column_type, nullable=nullable)

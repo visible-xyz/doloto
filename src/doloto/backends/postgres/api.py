@@ -3,7 +3,7 @@ from __future__ import annotations
 import typing as t
 
 from doloto import core
-from doloto.backends.pg import _tools
+from doloto.backends.postgres import _tools
 from doloto.families.sql import types as sql_types
 from doloto.families.sql._tools import aggr
 from doloto.families.sql._tools import loading

@@ -67,7 +67,6 @@ def render_timestamp(column_type: datatypes.Timestamp) -> str:
 def render_column(
     colspec: core.ColumnSpec,
     *,
-    backend: str,
     dialect: sql_types.Dialects,
     type_renderers: cabc.Mapping[sql_types.ColumnTypeKey, sql_types.SqlTypeRenderer],
 ) -> str:
@@ -79,7 +78,7 @@ def render_column(
         raise dl_excs.CantRepresentColumnSpecExc(
             name=colspec.name,
             type=colspec.type,
-            backend=backend,
+            backend=dialect,
             reason="type renderer not registered",
         )
 
@@ -89,7 +88,7 @@ def render_column(
         raise dl_excs.CantRepresentColumnSpecExc(
             name=colspec.name,
             type=colspec.type,
-            backend=backend,
+            backend=dialect,
             reason=str(e),
         ) from e
 

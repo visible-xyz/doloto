@@ -111,7 +111,6 @@ def unload_format_clauses(file_format: core.AbstractFileFormat) -> cabc.Iterator
 def colspec_to_sql(colspec: core.ColumnSpec) -> str:
     return column_ddl.render_column(
         colspec,
-        backend="Redshift",
         dialect=sql_types.Dialects.REDSHIFT,
         type_renderers=_TYPE_RENDERERS,
     )
