@@ -86,16 +86,18 @@ dependency_groups = ["lint"]
 commands = [["committed", { replace = "posargs", default = ["main..HEAD"], extend = true }]]
 
 [env.force-prepare-release-workspace]
-description = "Prepare release workspace at `RELEASE_COMMIT`"
+description = "Prepare release workspace at commit after `--`"
 skip_install = true
 dependency_groups = []
 allowlist_externals = ["git", "test"]
 commands = [
   # test cwd is release workspace: `-ef` same file/dir
   ["test", ".", "-ef", "../doloto-release"],
+  # exactly one known commit: `git switch` without it stays on HEAD silently
+  ["git", "rev-parse", "--verify", { replace = "posargs", extend = true }],
   ["git", "clean", "-ffdx", "-e", "/.tox/"],
   ["git", "fetch", "origin", "--tags"],
-  ["git", "switch", "--detach", "--discard-changes", "{env:RELEASE_COMMIT}"],
+  ["git", "switch", "--detach", "--discard-changes", { replace = "posargs", extend = true }],
 ]
 
 # clears `dist/` first: stale artifacts never get checked or uploaded
