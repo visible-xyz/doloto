@@ -30,14 +30,18 @@ def from_connection(
     *,
     no_result: bool = False,
 ) -> sql_types.QueryExecutor | sql_types.QueryExecutorWithoutResult:
+    # `no_parameters` keeps `%` in SQL as literal
+    exec_opts = {"no_parameters": True}
+
     if no_result:
 
         def no_result_executor(sql: str) -> None:
-            conn.exec_driver_sql(sql)
+            conn.exec_driver_sql(sql, execution_options=exec_opts)
 
         return no_result_executor
 
     def query_executor(sql: str) -> tuple[dict[str, t.Any], ...]:
-        return tuple(dict(row) for row in conn.exec_driver_sql(sql).mappings())
+        result = conn.exec_driver_sql(sql, execution_options=exec_opts)
+        return tuple(dict(row) for row in result.mappings())
 
     return query_executor
