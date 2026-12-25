@@ -7,7 +7,6 @@ import typing as t
 
 from sqlglot import expressions as exp
 
-from doloto import core
 from doloto.backends.redshift import api as rs_api
 from doloto.extensions.redshift_refviews import defs as rv_defs
 from doloto.families.sql import types as sql_types
@@ -15,6 +14,9 @@ from doloto.families.sql import types as sql_types
 
 if t.TYPE_CHECKING:
     from collections import abc as cabc
+
+
+_LOG = logging.getLogger(__name__)
 
 
 @dcs.dataclass(slots=True)
@@ -44,11 +46,9 @@ def drop_stale_views(
     dst_schema: str,
     current: cabc.Iterable[str],
     desired: cabc.Iterable[str],
-    logger_factory: core.LoggerFactory = logging.getLogger,
 ) -> int:
-    log = logger_factory(__name__)
     stale_names = set(current).difference(desired)
     for view_name in stale_names:
         rs_api.drop_view(stmt_executor, db_schema=dst_schema, view_name=view_name)
-        log.warning(f"Dropped stale view {dst_schema}.{view_name}")
+        _LOG.warning(f"Dropped stale view {dst_schema}.{view_name}")
     return len(stale_names)
