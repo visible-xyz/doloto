@@ -7,7 +7,6 @@ import operator
 import re
 import typing as t
 
-from doloto import core
 from doloto.backends.redshift import api as rs_api
 from doloto.extensions.redshift_refviews import _tools
 from doloto.extensions.redshift_refviews import defs as rv_defs
@@ -16,6 +15,9 @@ from doloto.families.sql import types as sql_types
 
 if t.TYPE_CHECKING:
     from collections import abc as cabc
+
+
+_LOG = logging.getLogger(__name__)
 
 
 @dcs.dataclass(slots=True)
@@ -70,9 +72,7 @@ class RefviewManager:
         dst_schema: str,
         rvdata: cabc.Iterable[_tools.RefviewData],
         stats: RefviewReconcileStats,
-        logger_factory: core.LoggerFactory = logging.getLogger,
     ) -> None:
-        log = logger_factory(__name__)
         comments = self._load_managed_comments(query_executor, dst_schema=dst_schema)
         desired_names = set()
         for data in rvdata:
@@ -87,7 +87,7 @@ class RefviewManager:
                     no_schema_binding=data.refview.no_schema_binding,
                     comment=data.marker,
                 )
-                log.info(f"Recreated view {dst_schema}.{data.view_name}")
+                _LOG.info(f"Recreated view {dst_schema}.{data.view_name}")
             stats.record(existed=data.view_name in comments, out_of_sync=out_of_sync)
 
         stats.dropped += _tools.drop_stale_views(
@@ -95,7 +95,6 @@ class RefviewManager:
             dst_schema=dst_schema,
             current=comments.keys(),
             desired=desired_names,
-            logger_factory=logger_factory,
         )
 
     def _rvdata_by_dest_schema(
@@ -129,7 +128,6 @@ class RefviewManager:
         *,
         query_executor: sql_types.QueryExecutor,
         stmt_executor: sql_types.QueryExecutorWithoutResult,
-        logger_factory: core.LoggerFactory = logging.getLogger,
     ) -> RefviewReconcileStats:
         stats = RefviewReconcileStats()
         for dst_schema, rvdata in self._rvdata_by_dest_schema(refviews):
@@ -139,6 +137,5 @@ class RefviewManager:
                 dst_schema=dst_schema,
                 rvdata=rvdata,
                 stats=stats,
-                logger_factory=logger_factory,
             )
         return stats

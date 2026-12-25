@@ -31,7 +31,7 @@ pip install "doloto[executor-psycopg2-binary]"  # + psycopg2-binary: psycopg2 ex
 Library ships composable primitives; orchestration belongs to the consumer.
 Extensions depend only on layers below (never on other extensions) and stay
 free of file I/O and resources: they take parsed data, executors and
-callables, and report progress through callbacks.
+callables, and report progress through standard `logging`.
 
 ## License
 

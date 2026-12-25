@@ -11,7 +11,6 @@ from doloto._tools import immutables
 
 if t.TYPE_CHECKING:
     from collections import abc as cabc
-    import logging
 
 
 type ColumnDataType = (
@@ -23,8 +22,6 @@ type ColumnDataType = (
     | datatypes.Timestamp
     | datatypes.Uuid
 )
-
-type LoggerFactory = cabc.Callable[[str], logging.Logger]
 
 
 class AbstractFileFormat(abc.ABC):

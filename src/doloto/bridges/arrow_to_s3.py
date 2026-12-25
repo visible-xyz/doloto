@@ -15,6 +15,9 @@ from doloto import core
 from doloto.families.s3 import types as s3_types
 
 
+_LOG = logging.getLogger(__name__)
+
+
 def cleanup_subtree(
     s3ref: s3_types.S3Ref,
     *,
@@ -71,7 +74,6 @@ class ArrowToS3PartedParquetStreamDumper:
         s3_part_name_tpl: str = "part-{part_no:05d}.parquet",
         manifestors: cabc.Mapping[str, ManifestorProto] | ManifestorProto | None = None,
         heartbeat: cabc.Callable[[], None] | None = None,
-        logger_factory: core.LoggerFactory = logging.getLogger,
     ) -> None:
         self._arrow_schema = arrow_schema
         self._s3_region = s3_region
@@ -86,7 +88,6 @@ class ArrowToS3PartedParquetStreamDumper:
             self._manifestors = dict(manifestors)
         elif manifestors:
             self._manifestors = {"_": manifestors}
-        self._log = logger_factory(__name__)
 
     def _write_part(
         self,
@@ -131,7 +132,7 @@ class ArrowToS3PartedParquetStreamDumper:
                 part_no=len(s3_parts) + 1,
             )
             s3_parts.append(s3_part)
-            self._log.info(
+            _LOG.info(
                 f"Wrote {s3_part.ref.name} ({s3_part.bytes / c.BYTES_PER_MEBIBYTE:.0f}MiB)",
             )
         return tuple(s3_parts)
