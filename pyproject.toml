@@ -27,6 +27,7 @@ dependencies = [
   "izulu>=0.76",
   "miska>=0.5",
   "sqlglot>=28.0.0,<31",
+  "wrapt>=2.2",
 ]
 
 [project.optional-dependencies]
@@ -52,6 +53,15 @@ executor-psycopg2 = [
 executor-psycopg2-binary = [
   "psycopg2-binary>=2.9.11",
 ]
+extension-bookmark-position-cattrs = [
+  "cattrs>=24.1",
+]
+extension-bookmark-position-mashumaro = [
+  "mashumaro>=3.14",
+]
+extension-bookmark-position-pydantic = [
+  "pydantic>=2.11",
+]
 
 [project.urls]
 Repository = "https://github.com/visible-xyz/doloto"
@@ -63,15 +73,19 @@ build = ["twine"]
 dev = [
   { include-group = "lint" },
   { include-group = "tests" },
+  "ipython",
 ]
 dev-integrations = [
   "adbc-driver-manager",
   "boto3>=1.35",
+  "cattrs>=24.1",
   "clickhouse-connect",
+  "mashumaro>=3.14",
   "psycopg[binary]>=3.3.4",
   "psycopg2-binary>=2.9.11",
   "pyarrow>=26.0.1",
   "pyarrow-stubs",
+  "pydantic>=2.11",
   "sqlalchemy",
   "types-psycopg2",
 ]
